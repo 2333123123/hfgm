@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冀黑锋 · 催更页</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", monospace;
+    background: #0a0e0a; color: #33ff66; min-height: 100vh; overflow-x: hidden;
+  }
+  .scene { display: none; min-height: 100vh; }
+  .scene.active { display: block; }
+
+  /* ============ 终端场景（第一/二关） ============ */
+  #scene-terminal {
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 24px 16px; font-family: "Courier New", monospace;
+    transition: background .8s, opacity .4s ease, transform .4s ease;
+  }
+  #scene-terminal.dark { background: #050505; }
+  .terminal {
+    width: 100%; max-width: 640px; background: #0d130d;
+    border: 1px solid #1f4d2a; border-radius: 8px;
+    box-shadow: 0 0 30px rgba(51,255,102,.15);
+    overflow: hidden; position: relative; z-index: 2;
+    transition: border-color .8s, box-shadow .8s, background .8s;
+  }
+  #scene-terminal.dark .terminal { border-color: #3a1f1f; box-shadow: 0 0 40px rgba(180,0,0,.25); background: #0a0808; }
+  .titlebar {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    background: #0f1a10; border-bottom: 1px solid #1f4d2a;
+    font-size: 13px; color: #4d8a5a; transition: background .8s, border-color .8s;
+  }
+  #scene-terminal.dark .titlebar { background: #120a0a; border-color: #3a1f1f; color: #8a4d4d; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ff5f56; } .dot.y { background: #ffbd2e; } .dot.g { background: #27c93f; }
+  .content { padding: 20px 18px 26px; }
+  h1 { font-size: 20px; color: #66ff99; text-shadow: 0 0 8px rgba(51,255,102,.5); margin-bottom: 6px; letter-spacing: 1px; transition: color .8s, text-shadow .8s; }
+  #scene-terminal.dark h1 { color: #ff6b6b; text-shadow: 0 0 10px rgba(255,0,0,.5); }
+  .sub { font-size: 12px; color: #4d8a5a; margin-bottom: 20px; transition: color .8s; }
+  #scene-terminal.dark .sub { color: #8a4d4d; }
+  .q { margin-bottom: 18px; display: none; }
+  .q.active { display: block; animation: fadeIn .4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .q-label { font-size: 14px; margin-bottom: 8px; color: #99ffbb; line-height: 1.5; transition: color .8s; }
+  #scene-terminal.dark .q-label { color: #ff9b9b; }
+  .q-label .num { color: #4d8a5a; }
+  #scene-terminal input[type="text"] {
+    width: 100%; padding: 10px 12px; background: #0a0e0a;
+    border: 1px solid #1f4d2a; border-radius: 4px; color: #33ff66;
+    font-family: inherit; font-size: 14px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  #scene-terminal.dark input[type="text"] { background: #080505; border-color: #3a1f1f; color: #ff6b6b; }
+  #scene-terminal input[type="text"]:focus { border-color: #33ff66; box-shadow: 0 0 8px rgba(51,255,102,.3); }
+  #scene-terminal.dark input[type="text"]:focus { border-color: #ff6b6b; box-shadow: 0 0 8px rgba(255,0,0,.3); }
+  #scene-terminal input[type="text"]::placeholder { color: #2a5a35; }
+  .q-status { font-size: 12px; margin-top: 6px; min-height: 16px; }
+  .ok { color: #33ff66; } #scene-terminal.dark .ok { color: #ff6b6b; }
+  .bad { color: #ff5f56; }
+  .cipher-box {
+    background: #0a0e0a; border: 1px dashed #1f4d2a; border-radius: 4px;
+    padding: 12px; margin-bottom: 8px; font-size: 15px; color: #ffbd2e;
+    text-align: center; letter-spacing: 1px; word-break: break-all;
+    transition: background .8s, border-color .8s;
+  }
+  #scene-terminal.dark .cipher-box { background: #080505; border-color: #3a1f1f; color: #ff8a3d; }
+  .msg { margin-top: 20px; padding: 12px; border-radius: 4px; font-size: 13px; line-height: 1.6; display: none; }
+  .msg.show { display: block; }
+  .msg.pass { background: rgba(51,255,102,.08); border: 1px solid rgba(51,255,102,.4); color: #66ff99; }
+  #scene-terminal.dark .msg.pass { background: rgba(255,0,0,.08); border-color: rgba(255,0,0,.4); color: #ff8a8a; }
+  .cursor { display: inline-block; width: 8px; height: 15px; background: #33ff66; vertical-align: middle; animation: blink 1s step-end infinite; }
+  #scene-terminal.dark .cursor { background: #ff6b6b; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* 开始屏 */
+  #start-screen {
+    position: fixed; inset: 0; z-index: 100; background: #0a0e0a;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: 16px; padding: 20px; text-align: center;
+  }
+  #start-screen h2 { color: #66ff99; font-size: 22px; letter-spacing: 2px; text-shadow: 0 0 10px rgba(51,255,102,.5); }
+  #start-screen p { color: #4d8a5a; font-size: 13px; line-height: 1.8; max-width: 400px; }
+  /* 开始屏头像：./wzjm/1.jpg */
+  #start-avatar {
+    width: 88px; height: 88px; border-radius: 50%; object-fit: cover;
+    border: 2px solid #33ff66; box-shadow: 0 0 18px rgba(51,255,102,.5);
+  }
+  #start-btn {
+    margin-top: 6px; padding: 12px 40px; background: transparent;
+    border: 1px solid #33ff66; color: #33ff66; font-family: inherit; font-size: 16px;
+    cursor: pointer; border-radius: 4px; letter-spacing: 2px; transition: all .2s;
+  }
+  #start-btn:hover { background: #33ff66; color: #0a0e0a; box-shadow: 0 0 20px rgba(51,255,102,.6); }
+  .start-links { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+  .start-links a {
+    color: #4d8a5a; font-size: 12px; text-decoration: none;
+    border: 1px solid #1f4d2a; padding: 6px 12px; border-radius: 4px; transition: all .2s;
+  }
+  .start-links a:hover { color: #33ff66; border-color: #33ff66; }
+
+  /* 惊吓层 */
+  #jumpscare { position: fixed; inset: 0; z-index: 9999; display: none; justify-content: center; align-items: center; background: #000; }
+  #jumpscare.on { display: flex; animation: shake .08s infinite; }
+  @keyframes shake { 0%{transform:translate(0,0)} 25%{transform:translate(-8px,4px)} 50%{transform:translate(8px,-4px)} 75%{transform:translate(-4px,-8px)} 100%{transform:translate(4px,8px)} }
+  #jumpscare .flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash .8s forwards; }
+  @keyframes flash { 0%{opacity:1} 15%{opacity:0} 30%{opacity:.9} 45%{opacity:0} 100%{opacity:0} }
+  /* 跳脸图片：./wzjm/2.jpg（文件不存在会自动回退到下方 SVG 鬼脸） */
+  #jumpscare img { width: min(95vw, 95vh); height: min(95vw, 95vh); object-fit: contain; filter: drop-shadow(0 0 30px #f00); }
+  #jumpscare svg { width: min(90vw, 90vh); height: min(90vw, 90vh); filter: drop-shadow(0 0 30px #f00); }
+
+  /* ============ 朋友圈场景 ============ */
+  #scene-moments {
+    position: fixed; inset: 0; z-index: 10; background: #ededed; color: #191919;
+    display: none; flex-direction: column;
+    opacity: 0; transform: scale(1.04);
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  #scene-moments.active { display: flex; opacity: 1; transform: scale(1); }
+  .wx-header {
+    flex-shrink: 0; z-index: 50; background: #ededed; border-bottom: 1px solid #dcdcdc;
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .wx-header .back { font-size: 20px; color: #191919; width: 28px; }
+  .wx-header .title { font-size: 16px; font-weight: 600; }
+  .wx-header .post-btn { font-size: 13px; color: #576b95; background: none; border: none; padding: 6px 10px; cursor: pointer; }
+  .wx-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 40px; }
+  .wx-cover {
+    height: 180px; background: linear-gradient(135deg,#2b3a2b,#1a241a);
+    position: relative; display: flex; align-items: flex-end; padding: 14px;
+  }
+  .wx-cover .name { color: #fff; font-size: 18px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  /* 朋友圈封面头像：./wzjm/1.jpg */
+  .wx-cover .avatar {
+    position: absolute; right: 14px; bottom: -22px;
+    width: 64px; height: 64px; border-radius: 8px; border: 3px solid #ededed;
+    object-fit: cover; background: #3a5a3a;
+  }
+  .wx-feed { padding: 44px 14px 0; }
+  .post { display: flex; gap: 10px; padding: 16px 0; border-bottom: 1px solid #e0e0e0; position: relative; }
+  .post:last-child { border-bottom: none; }
+  .post .p-avatar {
+    width: 42px; height: 42px; border-radius: 6px; flex-shrink: 0;
+    object-fit: cover; background: #3a5a3a; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700;
+  }
+  .post .p-avatar.blank { background: #cfcfcf; color: transparent; }
+  .post .p-body { flex: 1; min-width: 0; }
+  .post .p-name { font-size: 15px; font-weight: 600; color: #576b95; margin-bottom: 4px; }
+  .post .p-time { font-size: 11px; color: #b2b2b2; margin-left: 6px; font-weight: 400; }
+  .post .p-text { font-size: 15px; line-height: 1.5; color: #191919; margin-bottom: 8px; word-break: break-word; }
+  .post .p-imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 300px; }
+  .post .p-imgs .cell { aspect-ratio: 1; background: #dfe3df; border-radius: 2px; position: relative; overflow: hidden; }
+  .post .p-imgs .cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .post .p-imgs .cell.suspicious::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; opacity: .06;
+    background: radial-gradient(circle at 70% 80%, #3a0000 0 12%, transparent 13%),
+                radial-gradient(circle at 30% 80%, #3a0000 0 8%, transparent 9%);
+  }
+  .post .p-actions { display: flex; gap: 12px; margin-top: 8px; font-size: 12px; color: #b2b2b2; }
+  .post .likes { margin-top: 8px; background: #f7f7f7; border-radius: 4px; padding: 6px 8px; font-size: 13px; color: #576b95; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .post .likes .heart { color: #e64340; margin-right: 2px; }
+  .post .likes .blank-name { color: #999; }
+  .post .comments { margin-top: 6px; background: #f7f7f7; border-radius: 4px; padding: 6px 8px; font-size: 13px; line-height: 1.6; }
+  .post .comments .c-name { color: #576b95; }
+  .post .red-text { color: #b00000; animation: redPulse 2.4s ease-in-out infinite; display: inline-block; }
+  @keyframes redPulse { 0%,100% { color: #b00000; text-shadow: none; } 50% { color: #ff1a1a; text-shadow: 0 0 6px rgba(255,0,0,.4); } }
+  .hidden-frag {
+    display: block; margin-top: 6px; font-size: 13px; letter-spacing: 4px;
+    color: #ececec; user-select: text; cursor: text;
+    transition: color .3s, text-shadow .3s;
+  }
+  .hidden-frag:hover { color: #d6d6d6; }
+  .hidden-frag::selection { background: #576b95; color: #fff; }
+
+  /* 发朋友圈弹窗 */
+  .modal-mask { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; }
+  .modal-mask.on { display: flex; }
+  .modal { width: 100%; max-width: 480px; background: #fff; border-radius: 12px 12px 0 0; padding: 16px; color: #191919; }
+  .modal h3 { font-size: 15px; margin-bottom: 10px; }
+  .modal textarea { width: 100%; height: 100px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 15px; font-family: inherit; resize: none; outline: none; }
+  .modal .row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .modal .cancel { color: #888; background: none; border: none; font-size: 14px; }
+  .modal .send { background: #07c160; color: #fff; border: none; padding: 8px 22px; border-radius: 4px; font-size: 14px; }
+
+  .creepy-toast {
+    position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px);
+    background: #1a0505; color: #ff6b6b; border: 1px solid #5a1a1a;
+    padding: 12px 18px; border-radius: 6px; font-size: 13px; line-height: 1.6;
+    z-index: 300; opacity: 0; transition: opacity .3s, transform .3s; max-width: 86vw; text-align: center;
+    box-shadow: 0 0 20px rgba(255,0,0,.25);
+  }
+  .creepy-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ============ 结局：他不在这里了 ============ */
+  #scene-final {
+    position: fixed; inset: 0; z-index: 500; background: #000;
+    display: none; justify-content: center; align-items: center;
+  }
+  #scene-final.active { display: flex; }
+  #scene-final .final-text {
+    color: #c00000; font-size: clamp(36px, 10vw, 96px); font-weight: 900;
+    letter-spacing: 8px; text-align: center; line-height: 1.3;
+    text-shadow: 0 0 20px rgba(255,0,0,.7), 0 0 60px rgba(255,0,0,.4);
+    animation: finalPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes finalPulse {
+    0%,100% { opacity: .85; text-shadow: 0 0 20px rgba(255,0,0,.7), 0 0 60px rgba(255,0,0,.4); }
+    50% { opacity: 1; text-shadow: 0 0 30px rgba(255,0,0,1), 0 0 90px rgba(255,0,0,.7); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 开始屏（头像 ./wzjm/1.jpg） ============ -->
+<div id="start-screen">
+  <img id="start-avatar" src="./wzjm/1.jpg" alt="冀黑锋" onerror="this.style.display='none'">
+  <h2>冀黑锋 · 催更页</h2>
+  <p>本页面包含声音与突然的画面效果。<br>建议佩戴耳机，调低音量。<br><br>点击下方按钮开始。</p>
+  <button id="start-btn">进 入</button>
+  <div class="start-links">
+    <!-- 冀黑锋 B站主页 -->
+    <a href="https://space.bilibili.com/39607241/favlist?fid=3250849441&ftype=create" target="_blank" rel="noopener">B站主页</a>
+    <!-- 冀黑锋 抖音主页 -->
+    <a href="https://www.douyin.com/user/MS4wLjABAAAArCNOlC2kgy66c4l45qEDVBBJcY3uf7lBsx32IrpIhII?from_tab_name=main" target="_blank" rel="noopener">抖音主页</a>
+  </div>
+</div>
+
+<!-- ============ 场景1：终端 ============ -->
+<div id="scene-terminal" class="scene active">
+  <div class="terminal">
+    <div class="titlebar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span id="title-text">jihuifeng@cuigeng ~ 第一关</span>
+    </div>
+    <div class="content">
+      <h1 id="h1-text">冀黑锋 · 粉丝考验</h1>
+      <div class="sub">&gt; 答对当前题目，解锁下一题 <span class="cursor"></span></div>
+
+      <div class="q active" id="box1">
+        <div class="q-label"><span class="num">[01]</span> 冀黑锋视频数是多少？</div>
+        <input type="text" id="q1" placeholder="输入答案..." autocomplete="off">
+        <div class="q-status" id="s1"></div>
+      </div>
+      <div class="q" id="box2">
+        <div class="q-label"><span class="num">[02]</span> 冀黑锋的性别？</div>
+        <input type="text" id="q2" placeholder="输入答案..." autocomplete="off">
+        <div class="q-status" id="s2"></div>
+      </div>
+      <div class="q" id="box3">
+        <div class="q-label"><span class="num">[03]</span> 冀黑锋上次更新时间？</div>
+        <input type="text" id="q3" placeholder="输入答案..." autocomplete="off">
+        <div class="q-status" id="s3"></div>
+      </div>
+      <div class="q" id="box4">
+        <div class="q-label" id="q4-label"><span class="num">[04]</span> 破解下面的密文，输入解密后的完整结果：</div>
+        <div class="cipher-box" id="cipher">ceppsh-qrospoxq6767(10)</div>
+        <input type="text" id="q4" placeholder="输入答案..." autocomplete="off">
+        <div class="q-status" id="s4"></div>
+      </div>
+
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 场景2：朋友圈 ============ -->
+<div id="scene-moments" class="scene">
+  <div class="wx-header">
+    <div class="back">‹</div>
+    <div class="title">朋友圈</div>
+    <button class="post-btn" id="open-post">📷 发朋友圈</button>
+  </div>
+  <div class="wx-scroll">
+    <div class="wx-cover">
+      <div class="name">冀黑锋</div>
+      <!-- 朋友圈封面头像：./wzjm/1.jpg -->
+      <img class="avatar" src="./wzjm/1.jpg" alt="冀黑锋" onerror="this.style.display='none'">
+    </div>
+    <div class="wx-feed" id="wx-feed"></div>
+  </div>
+</div>
+
+<!-- 发朋友圈弹窗 -->
+<div class="modal-mask" id="post-modal">
+  <div class="modal">
+    <h3>发表动态</h3>
+    <textarea id="post-text" placeholder="这一刻的想法..."></textarea>
+    <div class="row">
+      <button class="cancel" id="post-cancel">取消</button>
+      <button class="send" id="post-send">发表</button>
+    </div>
+  </div>
+</div>
+
+<div class="creepy-toast" id="creepy-toast"></div>
+
+<!-- ============ 场景3：结局（红色大字） ============ -->
+<div id="scene-final" class="scene">
+  <div class="final-text">他不在这里了</div>
+</div>
+
+<!-- ============ 跳脸层（图片 ./wzjm/2.jpg） ============ -->
+<div id="jumpscare">
+  <div class="flash"></div>
+  <!-- 跳脸图片：./wzjm/2.jpg，加载失败自动回退到 SVG 鬼脸 -->
+  <img src="./wzjm/2.jpg" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <defs>
+      <radialGradient id="skin" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#e8d8c0"/><stop offset="70%" stop-color="#b8a888"/><stop offset="100%" stop-color="#5a4a3a"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="100" cy="100" rx="70" ry="85" fill="url(#skin)"/>
+    <ellipse cx="70" cy="80" rx="18" ry="22" fill="#0a0000"/>
+    <ellipse cx="130" cy="80" rx="18" ry="22" fill="#0a0000"/>
+    <circle cx="70" cy="80" r="6" fill="#f00"/>
+    <circle cx="130" cy="80" r="6" fill="#f00"/>
+    <path d="M55 145 Q100 175 145 145 Q120 160 100 155 Q80 160 55 145 Z" fill="#0a0000"/>
+    <path d="M60 145 L70 130 L80 145 L90 130 L100 145 L110 130 L120 145 L130 130 L140 145" stroke="#f00" stroke-width="3" fill="none"/>
+  </svg>
+</div>
+
+<!-- ============ 自定义音频（文件放 ./wzjm/，不存在会自动回退到合成音） ============ -->
+<!-- 轻松 BGM：./wzjm/bgm-happy.mp3 -->
+<audio id="audio-bgm-happy" src="./wzjm/bgm-happy.mp3" loop preload="auto"></audio>
+<!-- 阴森 BGM：./wzjm/bgm-dark.mp3 -->
+<audio id="audio-bgm-dark" src="./wzjm/bgm-dark.mp3" loop preload="auto"></audio>
+<!-- 跳脸音效：./wzjm/sfx-jumpscare.mp3 -->
+<audio id="audio-sfx-jumpscare" src="./wzjm/sfx-jumpscare.mp3" preload="auto"></audio>
+
+<script>
+/* ===================== 音频引擎（支持自定义文件 + 合成回退） ===================== */
+let audioCtx = null;
+function ensureCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, dur, type="square", vol=0.12, when=0) {
+  const ctx = ensureCtx(); const t = ctx.currentTime + when;
+  const osc = ctx.createOscillator(); const g = ctx.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + dur);
+}
+function sfxOk() { tone(880,0.08,"sine",0.15,0); tone(1320,0.12,"sine",0.12,0.08); }
+function sfxBad() { tone(140,0.3,"sawtooth",0.12,0); }
+function sfxNoise(dur=0.6, vol=0.5) {
+  const ctx = ensureCtx(); const size = ctx.sampleRate * dur;
+  const buf = ctx.createBuffer(1, size, ctx.sampleRate); const d = buf.getChannelData(0);
+  for (let i=0;i<size;i++) d[i] = Math.random()*2-1;
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const g = ctx.createGain(); g.gain.setValueAtTime(vol, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+  const f = ctx.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1200; f.Q.value=0.5;
+  src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
+}
+function sfxScream() {
+  // 优先用自定义跳脸音效 ./wzjm/sfx-jumpscare.mp3
+  const custom = document.getElementById("audio-sfx-jumpscare");
+  if (custom && custom.readyState >= 2) {
+    try { custom.currentTime = 0; custom.play(); return; } catch(e) {}
+  }
+  // 回退：合成尖叫
+  const ctx = ensureCtx(); const t = ctx.currentTime;
+  const osc = ctx.createOscillator(); const g = ctx.createGain();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(2000, t);
+  osc.frequency.exponentialRampToValueAtTime(300, t + 0.7);
+  g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+  osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.7);
+  sfxNoise(0.7, 0.4);
+}
+function sfxCreep() { tone(80,0.6,"sine",0.15,0); tone(84,0.6,"sine",0.1,0.05); }
+
+/* ===================== BGM（自定义文件优先 + 合成回退） ===================== */
+let bgmTimer = null, bgmNodes = [];
+function stopBGM() {
+  bgmTimer && clearInterval(bgmTimer); bgmTimer = null;
+  bgmNodes.forEach(n => { try { n.stop(); } catch(e){} }); bgmNodes = [];
+  ["audio-bgm-happy","audio-bgm-dark"].forEach(id => {
+    const a = document.getElementById(id);
+    if (a) { try { a.pause(); a.currentTime = 0; } catch(e){} }
+  });
+}
+
+function startHappyBGM() {
+  stopBGM();
+  const custom = document.getElementById("audio-bgm-happy");
+  
+  // 设置自定义 BGM 的播放逻辑
+  if (custom) {
+    custom.volume = 0.4;
+    // 尝试播放，如果报错或者文件不存在，捕捉错误并回退到合成音
+    let playPromise = custom.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(error => {
+        console.log("自定义轻松BGM加载失败，使用合成音:", error);
+        playSynthHappy();
+      });
+    }
+    // 如果 readyState 为 0 说明文件完全没找到（比如路径错、文件名错），直接回退
+    if (custom.readyState === 0) {
+      custom.onerror = () => playSynthHappy();
+    }
+  } else {
+    playSynthHappy();
+  }
+}
+
+function playSynthHappy() {
+  // 回退：合成大调琶音
+  const notes = [523.25,659.25,783.99,1046.5,783.99,659.25];
+  let i = 0;
+  bgmTimer = setInterval(() => {
+    tone(notes[i%notes.length],0.35,"sine",0.04,0);
+    if (i%3===0) tone(notes[i%notes.length]/2,0.6,"triangle",0.03,0);
+    i++;
+  }, 320);
+}
+
+function startDarkBGM() {
+  stopBGM();
+  const custom = document.getElementById("audio-bgm-dark");
+  
+  if (custom) {
+    custom.volume = 0.5;
+    let playPromise = custom.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(error => {
+        console.log("自定义阴森BGM加载失败，使用合成音:", error);
+        playSynthDark();
+      });
+    }
+    if (custom.readyState === 0) {
+      custom.onerror = () => playSynthDark();
+    }
+  } else {
+    playSynthDark();
+  }
+}
+
+function playSynthDark() {
+  // 回退：合成低频嗡鸣
+  const ctx = ensureCtx();
+  const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+  o1.type="sine"; o1.frequency.value=55;
+  o2.type="sine"; o2.frequency.value=58.27;
+  g.gain.value=0.05;
+  o1.connect(g); o2.connect(g); g.connect(ctx.destination); o1.start(); o2.start();
+  bgmNodes.push(o1,o2);
+  const scale = [220,233.08,246.94,261.63,277.18];
+  bgmTimer = setInterval(() => {
+    if (Math.random()<0.6) tone(scale[Math.floor(Math.random()*scale.length)],1.5,"sine",0.03,0);
+  }, 1800);
+}
+/* ===================== 终端关卡逻辑 ===================== */
+const ANSWERS = {
+  q1: ["55"],
+  // 性别题：只有"男"算通过；伪娘/femboy/女 走特殊提示
+  q2: ["男"],
+  q3: ["12.3","12月3日","12/3","12-3"],
+  q4: ["gheifeng6767"]
+};
+const norm = s => String(s).trim().toLowerCase().replace(/\s+/g,"");
+
+const fields = [
+  { key:"q1", input:document.getElementById("q1"), status:document.getElementById("s1"), box:document.getElementById("box1") },
+  { key:"q2", input:document.getElementById("q2"), status:document.getElementById("s2"), box:document.getElementById("box2") },
+  { key:"q3", input:document.getElementById("q3"), status:document.getElementById("s3"), box:document.getElementById("box3") },
+  { key:"q4", input:document.getElementById("q4"), status:document.getElementById("s4"), box:document.getElementById("box4") },
+];
+const msgEl = document.getElementById("msg");
+let level = 1, jumpscareDone = false;
+
+function resetTerminal() {
+  fields.forEach(f => {
+    f.input.value=""; f.input.disabled=false; f.input.style.borderColor="";
+    f.status.textContent=""; f.status.className="q-status"; f.box.classList.remove("active");
+  });
+  fields[0].box.classList.add("active");
+  msgEl.className="msg"; msgEl.innerHTML="";
+  fields[0].input.focus();
+}
+
+function enterLevel2() {
+  level = 2;
+  document.getElementById("scene-terminal").classList.add("dark");
+  document.getElementById("title-text").textContent = "jihuifeng@cuigeng ~ 第一关";
+  document.getElementById("h1-text").textContent = "冀黑锋 · 粉丝考验";
+  msgEl.className="msg pass show";
+  msgEl.innerHTML = "…好像有点不对。<br>再来一次吧。";
+  setTimeout(() => { resetTerminal(); startDarkBGM(); }, 1800);
+}
+
+function typeQ4ThenScare() {
+  const label = document.getElementById("q4-label");
+  let target = '<span class="num">[04]</span> 破解下面的密文，输入解密后的完整结果：';
+  if (level === 2) target = '<span class="num">[04]</span> 最后一次了，输入解密后的完整结果：';
+  label.innerHTML = target.slice(0, Math.floor(target.length*0.55));
+  setTimeout(() => {
+    if (level === 2 && !jumpscareDone) {
+      jumpscareDone = true;
+      triggerJumpscare(() => { label.innerHTML = target; });
+    } else {
+      label.innerHTML = target;
+    }
+  }, 600);
+}
+
+function triggerJumpscare(after) {
+  const js = document.getElementById("jumpscare");
+  document.body.classList.add("glitch");
+  sfxScream();
+  js.classList.add("on");
+  if (navigator.vibrate) navigator.vibrate([200,50,300]);
+  setTimeout(() => {
+    js.classList.remove("on");
+    document.body.classList.remove("glitch");
+    after && after();
+  }, 900);
+}
+
+fields.forEach((f, i) => {
+  f.input.addEventListener("input", () => {
+    const val = norm(f.input.value);
+    if (!val) { f.status.textContent=""; f.status.className="q-status"; f.input.style.borderColor=""; return; }
+
+    // ---- 性别题特殊分支 ----
+    if (f.key === "q2") {
+      if (val === "伪娘" || val === "femboy") {
+        f.status.textContent = "你完了";
+        f.status.className = "q-status bad";
+        f.input.style.borderColor = "#ff5f56";
+        sfxBad();
+        setTimeout(() => {
+          f.input.value = "";
+          f.status.textContent = "";
+          f.status.className = "q-status";
+          f.input.style.borderColor = "";
+          f.input.focus();
+        }, 1200);
+        return;
+      }
+      if (val === "女") {
+        f.status.textContent = "你认真的？";
+        f.status.className = "q-status bad";
+        f.input.style.borderColor = "#ff5f56";
+        sfxBad();
+        return;
+      }
+    }
+
+    const ok = ANSWERS[f.key].some(a => norm(a) === val);
+    if (ok) {
+      f.status.textContent="✔ 正确"; f.status.className="q-status ok";
+      f.input.style.borderColor="#33ff66"; f.input.disabled=true; sfxOk();
+      if (i < fields.length-1) {
+        setTimeout(() => {
+          fields[i+1].box.classList.add("active");
+          if (i+1 === 3) typeQ4ThenScare();
+          fields[i+1].input.focus();
+        }, 350);
+      } else {
+        setTimeout(() => {
+          if (level === 1) {
+            msgEl.className="msg pass show";
+            msgEl.innerHTML = "🎉 第一关通过！<br>正在进入下一关…";
+            setTimeout(enterLevel2, 1800);
+          } else {
+            msgEl.className="msg pass show";
+            msgEl.innerHTML = "账号登录成功。<br>正在加载…";
+            setTimeout(() => { switchToMoments(); }, 1600);
+          }
+        }, 350);
+      }
+    } else {
+      f.status.textContent="✘ 再想想"; f.status.className="q-status bad";
+      f.input.style.borderColor="#ff5f56"; sfxBad();
+    }
+  });
+});
+
+/* ===================== 场景切换（App 式） ===================== */
+function switchToMoments() {
+  const term = document.getElementById("scene-terminal");
+  const moments = document.getElementById("scene-moments");
+
+  term.style.transition = "opacity .4s ease, transform .4s ease";
+  term.style.opacity = "0";
+  term.style.transform = "scale(0.97)";
+
+  setTimeout(() => {
+    term.classList.remove("active");
+    term.style.opacity = "";
+    term.style.transform = "";
+
+    document.body.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+
+    renderMoments();
+    moments.classList.add("active");
+
+    const scroller = moments.querySelector(".wx-scroll");
+    if (scroller) scroller.scrollTop = 0;
+
+    stopBGM();
+    sfxCreep();
+
+    setTimeout(() => { document.body.style.overflow = ""; }, 500);
+  }, 420);
+}
+
+/* ===================== 朋友圈数据与渲染 =====================
+   配图路径规则：./wzjm/3.jpg、./wzjm/4.jpg…… 按动态出现顺序依次编号
+   下面是编号对照（你在 wzjm 文件夹里按这个命名即可）：
+   - 10.31 三条图：3.jpg、4.jpg、5.jpg
+   - 11.9  三条图：6.jpg、7.jpg、8.jpg
+   - 11.21 三条图：9.jpg、10.jpg、11.jpg（第三条带人影异常）
+   如不想用真图，把 imgs 里的 src 删掉即可回退成灰块
+============================================================== */
+const POSTS = [
+  { date:"10.31", text:"万圣节快乐🎃", imgs:["./wzjm/3.jpg","./wzjm/4.jpg","./wzjm/5.jpg"] },
+  { date:"11.2",  text:"抖音审核，你太可恶了，怎么给我封了一个月", imgs:[] },
+  { date:"11.9",  text:"这个卫戍协议太好玩了嘻嘻", imgs:["./wzjm/6.jpg","./wzjm/7.jpg","./wzjm/8.jpg"], hidden:"HF" },
+  { date:"11.21", text:"万圣节快乐", imgs:["./wzjm/9.jpg","./wzjm/10.jpg","./wzjm/11.jpg"], weird:true },
+  { date:"11.28", text:"嘿嘿嘿，真有意思。", imgs:[] },
+  { date:"12.1",  text:"还有两天....", imgs:[], hidden:"AK" },
+  { date:"12.3",  text:"想我了吗？", imgs:[], red:true },
+];
+
+function renderMoments() {
+  const feed = document.getElementById("wx-feed");
+  feed.innerHTML = "";
+  POSTS.forEach((p, idx) => {
+    const el = document.createElement("div");
+    el.className = "post";
+
+    // 每条动态头像：./wzjm/1.jpg
+    const av = document.createElement("img");
+    av.className = "p-avatar";
+    av.src = "./wzjm/1.jpg";
+    av.alt = "冀";
+    av.onerror = function() { this.style.display="none"; };
+    el.appendChild(av);
+
+    const body = document.createElement("div");
+    body.className = "p-body";
+
+    const nameLine = document.createElement("div");
+    nameLine.className = "p-name";
+    nameLine.innerHTML = `冀黑锋 <span class="p-time">${p.date}</span>`;
+    body.appendChild(nameLine);
+
+    const text = document.createElement("div");
+    text.className = "p-text";
+    if (p.red) text.innerHTML = `<span class="red-text">${p.text}</span>`;
+    else text.textContent = p.text;
+    body.appendChild(text);
+
+    if (p.imgs && p.imgs.length > 0) {
+      const imgs = document.createElement("div");
+      imgs.className = "p-imgs";
+      p.imgs.forEach((src, i) => {
+        const c = document.createElement("div");
+        c.className = "cell" + (p.weird && i===2 ? " suspicious" : "");
+        const im = document.createElement("img");
+        im.src = src;
+        im.alt = "";
+        im.onerror = function() { this.style.display="none"; };
+        c.appendChild(im);
+        imgs.appendChild(c);
+      });
+      body.appendChild(imgs);
+    }
+
+    if (p.hidden) {
+      const frag = document.createElement("span");
+      frag.className = "hidden-frag";
+      frag.textContent = p.hidden;
+      body.appendChild(frag);
+    }
+
+    if (p.weird || idx > 3) {
+      const likes = document.createElement("div");
+      likes.className = "likes";
+      likes.innerHTML = '<span class="heart">♥</span> 冀黑锋、<span class="blank-name">　　</span>';
+      body.appendChild(likes);
+    }
+
+    if (p.red) {
+      const cm = document.createElement("div");
+      cm.className = "comments";
+      cm.innerHTML = '<span class="c-name">冀黑锋：</span>我在你后面。';
+      body.appendChild(cm);
+    }
+
+    el.appendChild(body);
+    feed.appendChild(el);
+  });
+}
+
+/* ===================== 发朋友圈逻辑 ===================== */
+const modal = document.getElementById("post-modal");
+const postText = document.getElementById("post-text");
+const toast = document.getElementById("creepy-toast");
+
+document.getElementById("open-post").addEventListener("click", () => {
+  modal.classList.add("on");
+  postText.value = "";
+  setTimeout(() => postText.focus(), 100);
+});
+document.getElementById("post-cancel").addEventListener("click", () => {
+  modal.classList.remove("on");
+});
+
+let toastTimer = null;
+function showCreepy(msg) {
+  toast.textContent = msg;
+  toast.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("on"), 3200);
+}
+
+document.getElementById("post-send").addEventListener("click", () => {
+  const val = postText.value.trim().toUpperCase();
+  if (val === "HFAK") {
+    modal.classList.remove("on");
+    sfxCreep();
+    // 跳转结局：全屏红色大字「他不在这里了」
+    document.getElementById("scene-moments").classList.remove("active");
+    document.getElementById("scene-final").classList.add("active");
+    window.scrollTo(0,0);
+    return;
+  }
+  sfxBad();
+  const pool = [
+    "发送失败：你不是本人吧？",
+    "此账号已被限制发布。",
+    "系统提示：身份验证未通过。",
+    "……你发不出去的。",
+    "有人正在看着你。",
+  ];
+  showCreepy(pool[Math.floor(Math.random()*pool.length)]);
+});
+
+/* ===================== 开始按钮 ===================== */
+document.getElementById("start-btn").addEventListener("click", () => {
+  ensureCtx();
+  document.getElementById("start-screen").style.display = "none";
+  startHappyBGM();
+  fields[0].input.focus();
+});
+</script>
+</body>
+</html>
