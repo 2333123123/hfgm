@@ -83,7 +83,6 @@
   }
   #start-screen h2 { color: #66ff99; font-size: 22px; letter-spacing: 2px; text-shadow: 0 0 10px rgba(51,255,102,.5); }
   #start-screen p { color: #4d8a5a; font-size: 13px; line-height: 1.8; max-width: 400px; }
-  /* 开始屏头像：./wzjm/1.jpg */
   #start-avatar {
     width: 88px; height: 88px; border-radius: 50%; object-fit: cover;
     border: 2px solid #33ff66; box-shadow: 0 0 18px rgba(51,255,102,.5);
@@ -106,10 +105,9 @@
   #jumpscare.on { display: flex; animation: shake .08s infinite; }
   @keyframes shake { 0%{transform:translate(0,0)} 25%{transform:translate(-8px,4px)} 50%{transform:translate(8px,-4px)} 75%{transform:translate(-4px,-8px)} 100%{transform:translate(4px,8px)} }
   #jumpscare .flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash .8s forwards; }
-  @keyframes flash { 0%{opacity:1} 15%{opacity:0} 30%{opacity:.9} 45%{opacity:0} 100%{opacity:0} }
-  /* 跳脸图片：./wzjm/2.jpg（文件不存在会自动回退到下方 SVG 鬼脸） */
-  #jumpscare img { width: min(95vw, 95vh); height: min(95vw, 95vh); object-fit: contain; filter: drop-shadow(0 0 30px #f00); }
-  #jumpscare svg { width: min(90vw, 90vh); height: min(90vw, 90vh); filter: drop-shadow(0 0 30px #f00); }
+  @keyframes flash { 0%{opacity:.8} 30%{opacity:0} 50%{opacity:.5} 100%{opacity:0} }
+  #jumpscare img { width: min(95vw, 95vh); height: min(95vw, 95vh); object-fit: contain; }
+  #jumpscare svg { width: min(90vw, 90vh); height: min(90vw, 90vh); }
 
   /* ============ 朋友圈场景 ============ */
   #scene-moments {
@@ -132,7 +130,6 @@
     position: relative; display: flex; align-items: flex-end; padding: 14px;
   }
   .wx-cover .name { color: #fff; font-size: 18px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-  /* 朋友圈封面头像：./wzjm/1.jpg */
   .wx-cover .avatar {
     position: absolute; right: 14px; bottom: -22px;
     width: 64px; height: 64px; border-radius: 8px; border: 3px solid #ededed;
@@ -204,27 +201,25 @@
   #scene-final .final-text {
     color: #c00000; font-size: clamp(36px, 10vw, 96px); font-weight: 900;
     letter-spacing: 8px; text-align: center; line-height: 1.3;
-    text-shadow: 0 0 20px rgba(255,0,0,.7), 0 0 60px rgba(255,0,0,.4);
+    text-shadow: 0 0 15px rgba(255,0,0,.6);
     animation: finalPulse 2.2s ease-in-out infinite;
   }
   @keyframes finalPulse {
-    0%,100% { opacity: .85; text-shadow: 0 0 20px rgba(255,0,0,.7), 0 0 60px rgba(255,0,0,.4); }
-    50% { opacity: 1; text-shadow: 0 0 30px rgba(255,0,0,1), 0 0 90px rgba(255,0,0,.7); }
+    0%,100% { opacity: .85; text-shadow: 0 0 15px rgba(255,0,0,.6); }
+    50% { opacity: 1; text-shadow: 0 0 25px rgba(255,0,0,.9); }
   }
 </style>
 </head>
 <body>
 
-<!-- ============ 开始屏（头像 ./wzjm/1.jpg） ============ -->
+<!-- ============ 开始屏 ============ -->
 <div id="start-screen">
   <img id="start-avatar" src="./wzjm/1.jpg" alt="冀黑锋" onerror="this.style.display='none'">
   <h2>冀黑锋 · 催更页</h2>
   <p>本页面包含声音与突然的画面效果。<br>建议佩戴耳机，调低音量。<br><br>点击下方按钮开始。</p>
   <button id="start-btn">进 入</button>
   <div class="start-links">
-    <!-- 冀黑锋 B站主页 -->
     <a href="https://space.bilibili.com/39607241/favlist?fid=3250849441&ftype=create" target="_blank" rel="noopener">B站主页</a>
-    <!-- 冀黑锋 抖音主页 -->
     <a href="https://www.douyin.com/user/MS4wLjABAAAArCNOlC2kgy66c4l45qEDVBBJcY3uf7lBsx32IrpIhII?from_tab_name=main" target="_blank" rel="noopener">抖音主页</a>
   </div>
 </div>
@@ -277,7 +272,6 @@
   <div class="wx-scroll">
     <div class="wx-cover">
       <div class="name">冀黑锋</div>
-      <!-- 朋友圈封面头像：./wzjm/1.jpg -->
       <img class="avatar" src="./wzjm/1.jpg" alt="冀黑锋" onerror="this.style.display='none'">
     </div>
     <div class="wx-feed" id="wx-feed"></div>
@@ -298,15 +292,14 @@
 
 <div class="creepy-toast" id="creepy-toast"></div>
 
-<!-- ============ 场景3：结局（红色大字） ============ -->
+<!-- ============ 场景3：结局 ============ -->
 <div id="scene-final" class="scene">
   <div class="final-text">他不在这里了</div>
 </div>
 
-<!-- ============ 跳脸层（图片 ./wzjm/2.jpg） ============ -->
+<!-- ============ 跳脸层 ============ -->
 <div id="jumpscare">
   <div class="flash"></div>
-  <!-- 跳脸图片：./wzjm/2.jpg，加载失败自动回退到 SVG 鬼脸 -->
   <img src="./wzjm/2.jpg" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
   <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="display:none;">
     <defs>
@@ -324,16 +317,13 @@
   </svg>
 </div>
 
-<!-- ============ 自定义音频（文件放 ./wzjm/，不存在会自动回退到合成音） ============ -->
-<!-- 轻松 BGM：./wzjm/bgm-happy.mp3 -->
-<audio id="audio-bgm-happy" src="./wzjm/bgm-happy.mp3" loop preload="auto"></audio>
-<!-- 阴森 BGM：./wzjm/bgm-dark.mp3 -->
-<audio id="audio-bgm-dark" src="./wzjm/bgm-dark.mp3" loop preload="auto"></audio>
-<!-- 跳脸音效：./wzjm/sfx-jumpscare.mp3 -->
-<audio id="audio-sfx-jumpscare" src="./wzjm/sfx-jumpscare.mp3" preload="auto"></audio>
+<!-- ============ 自定义音频（加了 preload="none" 防止拖慢网页加载） ============ -->
+<audio id="audio-bgm-happy" src="./wzjm/bgm-happy.mp3" loop preload="none"></audio>
+<audio id="audio-bgm-dark" src="./wzjm/bgm-dark.mp3" loop preload="none"></audio>
+<audio id="audio-sfx-jumpscare" src="./wzjm/sfx-jumpscare.mp3" preload="none"></audio>
 
 <script>
-/* ===================== 音频引擎（支持自定义文件 + 合成回退） ===================== */
+/* ===================== 音频引擎 ===================== */
 let audioCtx = null;
 function ensureCtx() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -360,12 +350,10 @@ function sfxNoise(dur=0.6, vol=0.5) {
   src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
 }
 function sfxScream() {
-  // 优先用自定义跳脸音效 ./wzjm/sfx-jumpscare.mp3
   const custom = document.getElementById("audio-sfx-jumpscare");
   if (custom && custom.readyState >= 2) {
     try { custom.currentTime = 0; custom.play(); return; } catch(e) {}
   }
-  // 回退：合成尖叫
   const ctx = ensureCtx(); const t = ctx.currentTime;
   const osc = ctx.createOscillator(); const g = ctx.createGain();
   osc.type = "sawtooth";
@@ -391,19 +379,12 @@ function stopBGM() {
 function startHappyBGM() {
   stopBGM();
   const custom = document.getElementById("audio-bgm-happy");
-  
-  // 设置自定义 BGM 的播放逻辑
   if (custom) {
     custom.volume = 0.4;
-    // 尝试播放，如果报错或者文件不存在，捕捉错误并回退到合成音
     let playPromise = custom.play();
     if (playPromise !== undefined) {
-      playPromise.catch(error => {
-        console.log("自定义轻松BGM加载失败，使用合成音:", error);
-        playSynthHappy();
-      });
+      playPromise.catch(error => playSynthHappy());
     }
-    // 如果 readyState 为 0 说明文件完全没找到（比如路径错、文件名错），直接回退
     if (custom.readyState === 0) {
       custom.onerror = () => playSynthHappy();
     }
@@ -411,9 +392,7 @@ function startHappyBGM() {
     playSynthHappy();
   }
 }
-
 function playSynthHappy() {
-  // 回退：合成大调琶音
   const notes = [523.25,659.25,783.99,1046.5,783.99,659.25];
   let i = 0;
   bgmTimer = setInterval(() => {
@@ -426,15 +405,11 @@ function playSynthHappy() {
 function startDarkBGM() {
   stopBGM();
   const custom = document.getElementById("audio-bgm-dark");
-  
   if (custom) {
     custom.volume = 0.5;
     let playPromise = custom.play();
     if (playPromise !== undefined) {
-      playPromise.catch(error => {
-        console.log("自定义阴森BGM加载失败，使用合成音:", error);
-        playSynthDark();
-      });
+      playPromise.catch(error => playSynthDark());
     }
     if (custom.readyState === 0) {
       custom.onerror = () => playSynthDark();
@@ -443,9 +418,7 @@ function startDarkBGM() {
     playSynthDark();
   }
 }
-
 function playSynthDark() {
-  // 回退：合成低频嗡鸣
   const ctx = ensureCtx();
   const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
   o1.type="sine"; o1.frequency.value=55;
@@ -458,14 +431,9 @@ function playSynthDark() {
     if (Math.random()<0.6) tone(scale[Math.floor(Math.random()*scale.length)],1.5,"sine",0.03,0);
   }, 1800);
 }
+
 /* ===================== 终端关卡逻辑 ===================== */
-const ANSWERS = {
-  q1: ["55"],
-  // 性别题：只有"男"算通过；伪娘/femboy/女 走特殊提示
-  q2: ["男"],
-  q3: ["12.3","12月3日","12/3","12-3"],
-  q4: ["gheifeng6767"]
-};
+const ANSWERS = { q1: ["55"], q2: ["男"], q3: ["12.3","12月3日","12/3","12-3"], q4: ["gheifeng6767"] };
 const norm = s => String(s).trim().toLowerCase().replace(/\s+/g,"");
 
 const fields = [
@@ -530,7 +498,6 @@ fields.forEach((f, i) => {
     const val = norm(f.input.value);
     if (!val) { f.status.textContent=""; f.status.className="q-status"; f.input.style.borderColor=""; return; }
 
-    // ---- 性别题特殊分支 ----
     if (f.key === "q2") {
       if (val === "伪娘" || val === "femboy") {
         f.status.textContent = "你完了";
@@ -585,7 +552,7 @@ fields.forEach((f, i) => {
   });
 });
 
-/* ===================== 场景切换（App 式） ===================== */
+/* ===================== 场景切换 ===================== */
 function switchToMoments() {
   const term = document.getElementById("scene-terminal");
   const moments = document.getElementById("scene-moments");
@@ -598,31 +565,19 @@ function switchToMoments() {
     term.classList.remove("active");
     term.style.opacity = "";
     term.style.transform = "";
-
     document.body.style.overflow = "hidden";
     window.scrollTo(0, 0);
-
     renderMoments();
     moments.classList.add("active");
-
     const scroller = moments.querySelector(".wx-scroll");
     if (scroller) scroller.scrollTop = 0;
-
     stopBGM();
     sfxCreep();
-
     setTimeout(() => { document.body.style.overflow = ""; }, 500);
   }, 420);
 }
 
-/* ===================== 朋友圈数据与渲染 =====================
-   配图路径规则：./wzjm/3.jpg、./wzjm/4.jpg…… 按动态出现顺序依次编号
-   下面是编号对照（你在 wzjm 文件夹里按这个命名即可）：
-   - 10.31 三条图：3.jpg、4.jpg、5.jpg
-   - 11.9  三条图：6.jpg、7.jpg、8.jpg
-   - 11.21 三条图：9.jpg、10.jpg、11.jpg（第三条带人影异常）
-   如不想用真图，把 imgs 里的 src 删掉即可回退成灰块
-============================================================== */
+/* ===================== 朋友圈数据与渲染 ===================== */
 const POSTS = [
   { date:"10.31", text:"万圣节快乐🎃", imgs:["./wzjm/3.jpg","./wzjm/4.jpg","./wzjm/5.jpg"] },
   { date:"11.2",  text:"抖音审核，你太可恶了，怎么给我封了一个月", imgs:[] },
@@ -640,11 +595,8 @@ function renderMoments() {
     const el = document.createElement("div");
     el.className = "post";
 
-    // 每条动态头像：./wzjm/1.jpg
     const av = document.createElement("img");
-    av.className = "p-avatar";
-    av.src = "./wzjm/1.jpg";
-    av.alt = "冀";
+    av.className = "p-avatar"; av.src = "./wzjm/1.jpg"; av.alt = "冀";
     av.onerror = function() { this.style.display="none"; };
     el.appendChild(av);
 
@@ -669,8 +621,7 @@ function renderMoments() {
         const c = document.createElement("div");
         c.className = "cell" + (p.weird && i===2 ? " suspicious" : "");
         const im = document.createElement("img");
-        im.src = src;
-        im.alt = "";
+        im.src = src; im.alt = "";
         im.onerror = function() { this.style.display="none"; };
         c.appendChild(im);
         imgs.appendChild(c);
@@ -731,7 +682,6 @@ document.getElementById("post-send").addEventListener("click", () => {
   if (val === "HFAK") {
     modal.classList.remove("on");
     sfxCreep();
-    // 跳转结局：全屏红色大字「他不在这里了」
     document.getElementById("scene-moments").classList.remove("active");
     document.getElementById("scene-final").classList.add("active");
     window.scrollTo(0,0);
@@ -752,6 +702,14 @@ document.getElementById("post-send").addEventListener("click", () => {
 document.getElementById("start-btn").addEventListener("click", () => {
   ensureCtx();
   document.getElementById("start-screen").style.display = "none";
+  
+  // 强制在后台加载 BGM，防止玩到一半才加载导致卡顿
+  const audioIds = ["audio-bgm-happy", "audio-bgm-dark", "audio-sfx-jumpscare"];
+  audioIds.forEach(id => {
+    const a = document.getElementById(id);
+    if (a) a.load();
+  });
+
   startHappyBGM();
   fields[0].input.focus();
 });
